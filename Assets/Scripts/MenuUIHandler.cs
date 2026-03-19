@@ -1,18 +1,13 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MenuUIHandler : MonoBehaviour
 {
-    public TextMeshProUGUI menuHighScoreText;
     public GameObject playerInputText;
     public string playerName;
-
-    public void Start()
-    {
-        menuHighScoreText.text = "Best Score : ";
-    }
 
     public void Update()
     {
@@ -28,5 +23,14 @@ public class MenuUIHandler : MonoBehaviour
     public void StartGame()
     {
         SceneManager.LoadScene(1);
+    }
+
+    public void ExitGame()
+    {
+#if UNITY_EDITOR
+        EditorApplication.ExitPlaymode();
+#else
+        Application.Quit();
+#endif
     }
 }

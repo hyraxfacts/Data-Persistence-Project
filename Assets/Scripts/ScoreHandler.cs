@@ -7,7 +7,6 @@ public class ScoreHandler : MonoBehaviour
 {
     public static ScoreHandler Instance;
     public string playerName;
-    public int highScore;
 
     private void Awake()
     {
@@ -24,10 +23,5 @@ public class ScoreHandler : MonoBehaviour
     public void PlayerNameEntered(string name)
     {
         playerName = name;
-    }
-
-    public void StartGame()
-    {
-        SceneManager.LoadScene(1);
     }
 }

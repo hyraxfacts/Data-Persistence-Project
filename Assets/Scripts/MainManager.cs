@@ -18,13 +18,21 @@ public class MainManager : MonoBehaviour
 
     private bool m_Started = false;
     private int m_Points;
-    
-    private bool m_GameOver = false;
+
+    public string highScorePlayer;
+    public int highScore;
+    private bool isHighScoreDifferent;
 
     
     // Start is called before the first frame update
     void Start()
     {
+        // Retrieves the save data from file
+        LoadScore();
+
+        ScoreText.text = $"Score : " + ScoreHandler.Instance.playerName + " : " + m_Points;
+        isHighScoreDifferent = false;
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -56,32 +64,36 @@ public class MainManager : MonoBehaviour
                 Ball.AddForce(forceDir * 2.0f, ForceMode.VelocityChange);
             }
         }
+        // Updates the current high score
+        bestScoreText.text = "Best Score : " + highScorePlayer + " : " + highScore;
     }
 
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+        ScoreText.text = $"Score : " + ScoreHandler.Instance.playerName + " : " + m_Points;
 
-        if (m_Points > ScoreHandler.Instance.highScore)
+        // Checks if the point total is higher than current high score;
+        if (m_Points > highScore)
         {
-            ScoreHandler.Instance.highScore = m_Points;
+            isHighScoreDifferent = true;
 
-            UpdateBestScore();
+            highScore = m_Points;
+
+            highScorePlayer = ScoreHandler.Instance.playerName;
         }
     }
 
     public void GameOver()
     {
-        m_GameOver = true;
         GameOverScreen.SetActive(true);
-
-        SaveScore();
-    }
-
-    public void UpdateBestScore()
-    {
-        bestScoreText.text = "Best Score : " + ScoreHandler.Instance.playerName + " : " + ScoreHandler.Instance.highScore;
+        
+        // Saves the high score if it was beaten in the last round
+        if (isHighScoreDifferent)
+        {
+            SaveScore();
+            Debug.Log("saving game");
+        }
     }
 
     public void RestartButton()
@@ -94,20 +106,37 @@ public class MainManager : MonoBehaviour
         SceneManager.LoadScene(0);
     }
 
+    // Save data
     [System.Serializable]
     class SaveData
     {
-
+        public string highScorePlayer;
+        public int highScore;
     }
 
+    // Saves the score to a file
     public void SaveScore()
     {
         SaveData data = new SaveData();
-
-
+        data.highScore = highScore;
+        data.highScorePlayer = highScorePlayer;
 
         string json = JsonUtility.ToJson(data);
 
         File.WriteAllText(Application.persistentDataPath + "/savefile.json", json);
+    }
+
+    // Loads the score from a file
+    public void LoadScore()
+    {
+        string path = Application.persistentDataPath + "/savefile.json";
+        if (File.Exists(path))
+        {
+            string json = File.ReadAllText(path);
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
+
+            highScore = data.highScore;
+            highScorePlayer = data.highScorePlayer;
+        }
     }
 }
